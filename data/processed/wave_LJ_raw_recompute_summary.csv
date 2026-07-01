@@ -1,0 +1,2 @@
+record,fs_Hz,n_total_frames,n_processed_frames,g_definition,train_fraction_for_eventization,mu_train,sd_train,theta_raw,threshold_k,event_rate_all,lif_tau_m_sec,lif_alpha,history_sec,horizon_sec,g_min,g_mean,g_std,g_max
+LJ_2018,10.0,17999,17999,"framewise max spatial-gradient magnitude: max_{x,y}|grad Z(x,y,t)|",0.6,2.1105971456888857,1.5206870233162884,6.672658215637751,3.0,0.03933551863992444,8.0,0.9875778004938814,10.0,1.0,0.0,2.577137512781325,2.1730712108185726,34.72807965528405

@@ -1,0 +1,381 @@
+
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[section]{placeins}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\graphicspath{{figures/}}
+
+\title{Mechanism-Aligned Structural Carrier Compression in Instability Dynamics}
+\author{Eliezer Keinan\\Department of Physics, Nuclear Research Center Negev (NRCN), Beer Sheva, Israel\\\texttt{eliezer.keinan@gmail.com}}
+\date{Draft v0.3y, \today}
+
+\newcommand{\wneck}{W_{\mathrm{neck}}}
+\newcommand{\Nbead}{N_{\mathrm{bead}}}
+\newcommand{\AUC}{\mathrm{AUC}}
+\newcommand{\RAUC}{R_{\mathrm{AUC}}}
+\newcommand{\Deltamorph}{\Delta N_{\mathrm{morph}}}
+\newcommand{\Rmorph}{R_{\mathrm{morph}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Dense measurements of instability dynamics often contain more signal than a constrained computation can afford to retain. The relevant compression question is therefore not only how much data can be removed, but which mechanism-bearing structure must not be removed. We define a \emph{structural carrier} as a compact, mechanism-coherent reduction of a rich field to a few diagnostic traces, sparse threshold events, or a single leaky memory state, whose removal, scrambling, or naive replacement degrades the intended dynamical inference. The contribution is a mechanism-guided deletion audit: physical reasoning proposes a candidate carrier, and controlled deletion tests what survives when that carrier is severely compressed. The framework is organized as three linked audits rather than as parallel demonstrations. Rayleigh--Plateau breakup gives an experimental carrier-definition audit: bead--neck morphology retains axial structure that clean connected-component topology does not represent. Kuramoto--Sivashinsky dynamics then provide a controlled deletion audit of amplitude, occupancy, chronology, and memory, with a leaky integrate-and-fire (LIF) state as the most compressed event-memory reader. Finally, ocean-wave data test the same event-memory logic under experimental nonstationarity. The result is not an automatic discovery algorithm, a new spiking architecture, or a lossless reduction, but an operational way to ask what must be retained, what may be deleted, and why, when a mechanism is known and observational or computational resources are scarce.
+\end{abstract}
+
+\section{Introduction}
+A dense field measurement may be available, but not necessarily affordable to transmit, store, inspect, or process at full resolution. Instability dynamics sharpen this constraint because the relevant information is often localized in a structure: a neck in a breaking jet, a high-wavenumber burst in a nonlinear field, or a coherent steep crest in a wave record. Generic compression can preserve pixels, variance, spectra, latent coordinates, or object topology while discarding the very structure through which the transition advances.
+
+The central claim is deliberately limited. We do not introduce a new coding-theoretic compression method. Rate-distortion theory and the information bottleneck already formalize task-relevant compression in broad mathematical terms \cite{Berger1971,Tishby1999}. Reduced-order modeling, including dynamic mode decomposition, compressed sensing, sparse sensing, SINDy, reservoir computing, early-warning indicators, and event-based neural computation all provide established ways to represent or retain reduced information \cite{Schmid2010,Donoho2006,Manohar2018,Brunton2016,Lukosevicius2009,Scheffer2009}. The present question is narrower and more physical: before choosing a compression algorithm, what is the structure that the mechanism says cannot be deleted?
+
+We call that object a structural carrier: a compact, mechanism-constrained structure whose role is defined operationally in Section~\ref{sec:framework}. The framework does not attempt fully automatic carrier discovery. Instead, it separates the mechanism-dependent act of proposing a carrier from the reproducible act of auditing it through controlled deletion, matched controls, and prospective scoring.
+
+The three cases are ordered by their logical role. Rayleigh--Plateau breakup makes the carrier visible. Kuramoto--Sivashinsky (KS) dynamics make the carrier-derived event stream auditable. Ocean waves test the same logic under experimental nonstationarity. Figure~\ref{fig:map} summarizes this structure.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{fig1_structural_carrier_map.png}
+\caption{\textbf{Structural-carrier map across the three cases.}
+The figure summarizes the common skeleton of the framework while making the three case-specific carriers explicit.
+The reader/audit entries list matched deletion controls and conceptual audit roles, not a performance hierarchy.
+In Rayleigh--Plateau breakup, raw jet images are reduced to bead--neck morphology rather than to naive connected components.
+In the KS audit, the full field is reduced to structural diagnostics, binary events, and controlled deletion readers.
+In the wave data, a steepness trace $g(t)$, computed from reconstructed surface morphology, is used as a carrier proxy; its thresholded events are read by event-memory tools and tested under experimental nonstationarity.
+Formal definitions and notation are given in Section~\ref{sec:framework}.}
+\label{fig:map}
+\end{figure}
+
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Operational audit questions.} The framework is intentionally concrete: each case gives a short reduced description and asks a near-future or morphology-level question under matched deletion controls.}
+\label{tab:operational-audit}
+\begin{tabular}{p{0.22\linewidth}p{0.34\linewidth}p{0.34\linewidth}}
+\toprule
+Case & Reduced information retained & Audit question \\
+\midrule
+Rayleigh--Plateau & Single-image bead--neck morphology & Does the retained bead--neck description match the visible breakup structure better than clean connected-component topology? \\
+KS & A fixed 14-sample history of structural diagnostics or events & Can the reader anticipate entry into a future high-transition interval, without reconstructing the chaotic trajectory? \\
+Ocean waves & A fixed 10 s history of the steepness trace $g(t)$, events, or LIF memory & Can the reduced carrier retain prospective high-steepness information, and in BS, remain tied to changing physical regime context? \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The audited product is therefore not full-state prediction. It is the survival of mechanism-facing information after controlled deletion. In the two prospective audits, this means a deliberately simple test: give the reader a short recent history of a reduced structural signal and ask whether it can rank near-future high-activity intervals above controls. In RP, the corresponding test is more direct: after deleting raw image detail, does the retained bead--neck carrier still describe the visible instability morphology?
+
+
+\section{Framework: mechanism-guided deletion audit}
+\label{sec:framework}
+Mechanism-aligned compression raises three distinct questions. First, has a physically meaningful structural carrier been proposed? Second, what survives when that carrier is reduced to sparse events or leaky memory? Third, does the resulting reduced history retain prospective information under noise, partial observation, and nonstationarity? The three case studies address these questions in turn: Rayleigh--Plateau breakup tests carrier definition against visible morphology, Kuramoto--Sivashinsky dynamics provide a controlled deletion audit, and ocean-wave records transfer the same audit logic to field data.
+
+\subsection{Objects and notation}
+Let $X(t)$ denote the rich observational or simulated record: an image sequence, a spatial field, or a simulated state. A mechanism proposes a carrier map $c_s[\cdot]$, producing a scalar or low-dimensional structural carrier
+\begin{equation}
+C_s(t)=c_s[X(t)].
+\end{equation}
+The carrier is structural when it is compact, mechanism-coherent, and consequential for the intended inference. Mechanism-coherent means that it encodes the object or pattern through which the instability advances rather than a generic statistic. Consequential means that deletion or matched degradation of carrier-derived information causes a nontrivial loss in the audit score.
+
+The audit target depends on the case. In the predictive audits, the target is denoted $Y(t+\Delta)$: a future binary label indicating whether the system enters a high-activity interval. In the Rayleigh--Plateau audit, the target is not temporal prediction but morphology-level agreement with the visible bead--neck breakup structure. The central question is not whether the full record can be reconstructed from the carrier,
+\begin{equation}
+X(t) \approx \widehat{X}(C_s),
+\end{equation}
+but whether reduced representations derived from $C_s$ retain information relevant to the intended audit target. In RP this target is visible breakup morphology; in KS and waves it is prospective high-activity discrimination. The carrier is therefore not defined by the score. It is proposed from physical reasoning and then tested by controlled deletion.
+
+\subsection{Carrier proposal and carrier audit}
+The key separation is between carrier proposal and carrier audit. Carrier proposal remains mechanism-dependent: physical reasoning identifies where the relevant structure is expected to appear. Carrier audit is the general part: once a carrier has been proposed, controlled deletion and matched controls test whether carrier-derived representations retain prospective information.
+
+Operationally, the audit has four steps. First, a mechanism proposes $C_s(t)$. Second, $C_s(t)$ is reduced to a family of representations $M_s(t)$. Third, matched controls remove specific information channels: amplitude, occupancy, chronology, or memory. Fourth, a simple reader scores how much prospective information remains. We call this procedure a mechanism-guided deletion audit: the mechanism proposes what to keep, and the audit tests what survives.
+
+\subsection{Deleted representations and matched controls}
+For the predictive audits, the carrier-derived representations are summarized in Table~\ref{tab:deleted-representations}.
+
+\begin{table}[H]
+\centering
+\caption{Deleted representations and matched controls used in the predictive audits. The ordering is conceptual rather than performance-ranked: readers are arranged by the information channel removed or retained, not by expected AUC or model complexity.}
+\label{tab:deleted-representations}
+\begin{tabular}{p{0.23\linewidth}p{0.27\linewidth}p{0.39\linewidth}}
+\toprule
+Representation & Reader input & Information retained or removed \\
+\midrule
+Continuous carrier & Continuous history of $C_s(t)$ & Reference: amplitude and chronology retained \\
+Event window & Binary threshold-event history & Amplitude removed \\
+Count-only & Number of events in the history window & Timing within the window removed \\
+Time-shuffled events & Permuted event history & Occupancy retained; chronology disrupted \\
+LIF memory & Single leaky state $V(t)$ & Binary event history compressed into a decaying memory state \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The shuffled control preserves occupancy while disrupting chronology. The leaky integrate-and-fire reader follows the standard integrate-and-fire abstraction \cite{Burkitt2006} and compresses event history into a single leaky state,
+\begin{equation}
+V_{t+1}=\alpha V_t+\sum_j e_j(t), \qquad 0<\alpha<1.
+\end{equation}
+
+\subsection{Prospective score and retained excess AUC}
+In the Rayleigh--Plateau audit, the score is morphological: the proposed carrier must identify visible bead--neck structure better than naive connected-component topology. In the KS and wave audits, the target is prospective and binary, so performance is measured by held-out ROC-AUC. Here AUC denotes the held-out ROC area for ranking positive future target windows above negative ones. It is used only as a threshold-independent discrimination score, not as a calibrated probabilistic prediction.
+
+Operationally, a proposed carrier is supported when deletion, scrambling, or naive replacement degrades a task metric,
+\begin{equation}
+M(C_s) > M(C_{\mathrm{ablated}}),
+\label{eq:carrier-ablation}
+\end{equation}
+where $M$ is chosen for the audit: morphological validity in the Rayleigh--Plateau case and held-out ROC-AUC in the predictive KS and wave cases. Equation~\eqref{eq:carrier-ablation} is not a definition-by-score; it is an audit criterion for a carrier candidate already specified by the mechanism.
+
+For the predictive audits we report retained excess AUC,
+\begin{equation}
+\RAUC = \frac{\AUC_{\mathrm{compressed}}-0.5}{\AUC_{\mathrm{ref}}-0.5},
+\label{eq:rauc}
+\end{equation}
+where $\AUC_{\mathrm{ref}}$ is the continuous-carrier reference. This quantity measures the fraction of above-chance prospective ranking performance that survives compression. Thus $\RAUC=1$ matches the continuous carrier reference, $\RAUC=0$ is chance-level performance, and negative values indicate below-chance ranking.
+
+\subsection{Scope of the audit}
+The audit does not prove that the proposed carrier is unique or optimal, and it does not provide an automatic discovery rule for carriers. It tests a narrower claim: whether a physically proposed carrier retains useful prospective information under severe controlled deletion, and whether that retention exceeds matched non-mechanistic reductions.
+
+\section{Rayleigh--Plateau breakup: carrier definition made visible and measured}
+Rayleigh--Plateau breakup is used first because the carrier-definition problem can be seen directly. The raw input is a phase-resolved optical image of a liquid jet,
+\begin{equation}
+I(x,z;\phi,V,\mathrm{fluid}),
+\end{equation}
+Here $\phi$ labels stroboscopic phase snapshots used to sample morphology across the forcing cycle, not a dynamical tracking coordinate. The voltage $V$ labels the imposed actuation amplitude of the continuous-inkjet printhead and is used here only as an experimental condition controlling the strength of the imposed breakup perturbation. A naive reduction maps a segmented liquid region to connected components. This is often the wrong object. A bead--neck--bead train can remain connected while already containing the structural pathway of breakup: bead growth and neck thinning \cite{Rayleigh1878,Plateau1873,Eggers1997,EggersVillermaux2008,Basaran2002}.
+
+The mechanism-aligned carrier is instead axial bead--neck morphology. From a segmented mask one computes the axial width profile
+\begin{equation}
+w(x;\phi)=z_{\max}(x;\phi)-z_{\min}(x;\phi),
+\end{equation}
+identifies local bead-like axial expansions and intervening neck minima, and retains compact descriptors such as $\wneck(\phi)$ and $\Nbead(\phi)$. We do not claim dynamic droplet identity, head--tail ownership, or phase-to-phase tracking of individual drops. The RP reduction is a morphology-level pattern extraction: local expansions and intervening neck minima are retained because they form the structural carrier of capillary breakup.
+
+In the RP audit, the pre-specified carrier class is bead--neck axial morphology, motivated by the Rayleigh--Plateau mechanism of bead growth and neck thinning. The subsequent image-processing parameters implement this carrier extraction and are audited by visual QA and local sensitivity tests; they are not treated as independently optimized physical definitions.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{fig2_rp_structural_carrier_current_schematic.png}
+\caption{\textbf{Rayleigh--Plateau structural carrier.}
+The figure illustrates the route from raw jet images to compact carrier-derived descriptors.
+The key middle row is the carrier-definition step: the same pixels can be reduced naively to a connected-component object, or interpreted through the Rayleigh--Plateau bead--neck carrier.
+The latter retains $\wneck$, which is then followed across phase and summarized in a morphology-signature map using normalized neck variability and mean bead count.
+The compact signature is not a calibrated phase diagram; it summarizes the morphology retained by the selected structural carrier.}
+\label{fig:rp-carrier}
+\end{figure}
+
+To make this carrier-definition audit quantitative, we processed 681 stroboscopic frames across four fluids and three applied voltages. The baseline comparison was not to a human droplet identity label, but to a clean connected-component reduction. $N_{cc,\mathrm{clean}}$ is computed by applying connected-component labeling to the cleaned binary liquid mask after removal of small isolated artifacts and minor segmentation defects. It is a topological count of disconnected liquid regions, not a bead--neck count. Thus a bead--neck train that remains physically connected is counted as one component by $N_{cc,\mathrm{clean}}$, even when the bead--neck carrier resolves several axial bead-like structures. We therefore used the morphology-excess statistic
+\begin{equation}
+\Deltamorph=\Nbead-N_{cc,\mathrm{clean}},
+\label{eq:delta-morph}
+\end{equation}
+and the corresponding ratio
+\begin{equation}
+\Rmorph=\frac{\Nbead}{N_{cc,\mathrm{clean}}}.
+\end{equation}
+Across the full processed set, $P(\Nbead>N_{cc,\mathrm{clean}})=0.972$, the mean morphology excess was $2.29$ bead-like structures per frame, the median excess was $2$, and the median ratio was $1.5$. In the remaining $2.8\%$ of frames, the two reductions predominantly coincide rather than reverse: the cleaned connected-component count already matches the bead count, mainly in one low-voltage EMKAROX681 condition. Thus this statistic measures enrichment over the naive connected-component reduction, not an absolute guarantee that the carrier produces a strictly larger count in every frame. Therefore the bead--neck carrier is not redundant with clean connected-component topology.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\linewidth]{fig3_rp_carrier_audit_counts.png}
+\caption{\textbf{Quantitative Rayleigh--Plateau carrier audit.}
+Bars compare clean connected-component counts with bead counts from the bead--neck structural carrier, averaged by fluid--voltage condition. The plotted quantity is not droplet-detection accuracy; it tests whether the morphology-level carrier retains internal axial structure beyond disconnected topological components. Across 681 processed frames, $\Nbead$ exceeded $N_{cc,\mathrm{clean}}$ in 97.2\% of frames, with median $\Deltamorph=2$.}
+\label{fig:rp-audit}
+\end{figure}
+
+Representative overlays were inspected manually in a 94-frame stratified-plus-challenge QA set. No clear visual failures were observed. The QA criterion was morphology-level agreement: the segmentation contour had to follow the visible liquid, bead markers had to correspond to local axial expansions, and neck markers to intervening constrictions. Occasional ambiguity in neck placement was expected for weak or transitional constrictions. This QA supports the use of the extraction as a bead--neck carrier; it does not establish droplet identity or temporal ownership.
+
+A short parameter-sensitivity audit was also performed on a 60-frame stratified subset. Across reasonable perturbations of area thresholds, bead prominence, neck-depth criterion, smoothing, and conservative segmentation thresholds, bead--neck enrichment remained robust. A deliberately permissive segmentation threshold marked the expected boundary at which the segmentation no longer behaves as a conservative liquid mask. Full QA and sensitivity details are given in Supplementary Sections~S1 and S2.
+
+\section{Kuramoto--Sivashinsky dynamics: controlled information deletion}
+After RP makes the carrier-definition problem visible, the KS case asks what survives once a mechanism-facing carrier is forced through an event bottleneck. The KS case uses a controlled nonlinear field to formalize the information-deletion audit. The equation
+\begin{equation}
+u_t + u u_x + u_{xx} + u_{xxxx}=0
+\end{equation}
+generates a rich spatiotemporal field $u(x,t)$ \cite{Kuramoto1976,Sivashinsky1977}. The audit is a transient-state anticipation task under information reduction. The reader is not asked to reconstruct the chaotic trajectory. Instead, for each admissible time $t$, a fixed 14-sample recent history is mapped to a score for whether the system will enter a future high-transition interval within a 16-sample prospective horizon. The target label is therefore dynamical and prospective rather than visual: it is derived from a future maximum of the KS transition score.
+
+The KS diagnostics are spatial functionals of the full field rather than point-sensor time series. In the implementation used here, examples include
+\begin{equation}
+\begin{split}
+g_{\nabla}(t)&=\max_x |\partial_x u(x,t)|,\\
+g_{\kappa}(t)&=\max_x |\partial_{xx}u(x,t)|,\\
+g_{\mathrm{hi}k}(t)&=\frac{\sum_{|k|\ge k_c}|\hat u_k(t)|^2}{\sum_{|k|>0}|\hat u_k(t)|^2},
+\end{split}
+\end{equation}
+with additional energy and nonlinear-transfer diagnostics used in the audit. Thus the spatial field is compressed into mechanism-facing structural traces before any event threshold is applied. This retains spatially aggregated structure, but it is not a full spatial symbolic dynamics or a sensor-grid reconstruction.
+
+The transformation is shown in Figure~\ref{fig:ks-transform}. The controlled deletion proceeds from the field to continuous structural diagnostics $g_j(t)$, from diagnostics to binary events $e_j(t)$, and from event history to a leaky memory state $V(t)$. LIF is used here because it is the minimal causal compression of an event history into a decaying memory state. It tests whether prospective transition information survives after the full binary event window is replaced by recent event persistence. This use is consistent with event timing as a carrier of information rather than with the firing-rate analogy as the central claim \cite{Mainen1995,Brette2015}; the leaky state itself follows the standard integrate-and-fire abstraction \cite{Burkitt2006}.
+
+A finite-time Lyapunov check confirms chaotic dynamics, with $\lambda_{\max}\approx 0.079\pm 0.020$ and $\tau_L\approx 12.6$ (Supplementary Section~S3 and Table~S2). The 14-sample audit window corresponds to approximately $2.7$ simulation time units, well below this Lyapunov time, so the audit is framed as short-horizon prospective ranking rather than long-horizon pointwise trajectory prediction.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{fig4_ks_transformation.png}
+\caption{\textbf{Controlled information deletion in the KS audit.}
+\textbf{(a)} The full Kuramoto--Sivashinsky field $u(x,t)$ provides a controlled rich-data source.
+\textbf{(b)} Mechanism-facing diagnostics $g_j(t)$, such as gradient, curvature, and high-wavenumber activity, reduce the field to structural time traces while retaining continuous amplitudes.
+\textbf{(c)} Thresholding converts these traces into binary event streams $e_j(t)$, removing amplitude information while preserving event timing. Blue marks indicate samples for which $e_j(t)=1$; their plotted size is graphical, and only the presence and timing of threshold crossings are used.
+\textbf{(d)} A leaky integrate-and-fire memory state $V(t)$ further compresses the event history into a decaying temporal trace. The LIF reader does not define the events; it tests whether the carrier-derived event chronology and persistence retain prospective information after the full field and continuous amplitudes have been discarded.}
+\label{fig:ks-transform}
+\end{figure}
+
+Figure~\ref{fig:ks-ladder} reports the corresponding information ladder. The ordering is conceptual rather than performance-ranked: readers are arranged by the information channel removed or retained, not by expected AUC or model complexity. A more compressed reader may therefore outperform a less compressed one; the purpose of the ladder is diagnostic decomposition of information channels, not a monotone performance hierarchy. Continuous diagnostics define the reference; threshold events remove amplitude; count-only and shuffled controls test whether occupancy alone explains the signal; LIF replaces the full binary event window by a compact leaky state. In the shuffled control, for each sample and diagnostic channel the binary entries $e_j(t-W:t)$ are randomly permuted within the history window. This preserves per-channel event occupancy and the label assignment while disrupting chronology; train and test windows are not mixed. The control therefore isolates timing order from event abundance.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{fig5_ks_ladder.png}
+\caption{\textbf{KS information ladder under controlled deletion.}
+Held-out ROC-AUC is shown for a small set of conceptual readers rather than for all model variants.
+The continuous reader retains diagnostic amplitudes and timing and serves as the reference.
+The binary event-window reader removes amplitudes but preserves event timing.
+Count-only retains event abundance while removing order, whereas the shuffled control preserves occupancy while disrupting chronology.
+The LIF reader compresses the carrier-derived event stream into a single leaky memory state.
+Numbers above the compressed bars report retained excess AUC, $\RAUC=(\AUC-0.5)/(\AUC_{\mathrm{ref}}-0.5)$, relative to the continuous reference.
+The figure visualizes not an optimized model ranking or monotone performance hierarchy, but an audit of which forms of information survive successive reductions.}
+\label{fig:ks-ladder}
+\end{figure}
+
+The important point is not that LIF beats continuous diagnostics. It does not need to. Its role is stronger when interpreted as a severe reduction: the full event window is replaced by a leaky memory state, yet part of the prospective transition information remains above the chronology-destroying shuffled control. In the present KS configuration, the event-window and count-only readers are close. The KS case is therefore used conservatively: it demonstrates survival of reduced prospective dynamical information under deletion, not a strong claim that chronology alone dominates event occupancy.
+
+
+
+\section{Ocean waves: steepness carriers and prospective event memory in experimental data}
+The wave audit uses the same deletion logic as the KS control, but in a less controlled field-data setting. In KS, the full simulated state allows the audit to be defined and checked under known dynamical conditions. Here, the same structure is transferred to reconstructed sea-surface fields: a mechanism-facing scalar carrier is extracted from the full field, reduced to threshold events or leaky memory, and tested prospectively against matched deletion controls. The wave case should therefore not be read as deriving its physics from KS, but as applying the same mechanism-guided deletion audit to an observed, nonstationary physical record. The records are drawn from an open stereo sea-surface data set containing synchronized stereo-image acquisitions and post-processed space--time elevation fields \cite{Guimaraes2020,GuimaraesData2020}. The source data set contains stereo sea-surface records from four stations: La Jument lighthouse (LJ), the Acqua Alta tower (AA), the Marine Hydrophysical Institute (BS), and the Sogheongho Ocean Research Station (YS). The present audit uses the LJ, AA, and BS records: LJ to illustrate the structural-carrier provenance from reconstructed surface morphology to $g(t)$, AA and LJ as contrasting selective-survival cases, and BS as a nonstationarity stress test. The YS record is part of the source data set but is not analyzed in the present audit.
+
+The wave audit does not begin from a point-gauge time series or from a stationary Gaussian wave assumption. It begins from a spatially reconstructed surface field, denoted here by $Z(x,y,t)$, and asks whether a mechanism-facing steepness diagnostic can be reduced to events while retaining prospective information. For the LJ record, the processed crest-score diagnostic is computed directly from the reconstructed sea-surface elevation as the framewise maximum spatial-gradient magnitude,
+\begin{equation}
+g(t)=\max_{x,y}|\nabla Z(x,y,t)| .
+\label{eq:wave-g}
+\end{equation}
+The reduction to $g(t)=\max_{x,y}|\nabla Z(x,y,t)|$ intentionally views the reconstructed surface through an extremal steepness lens: the spatial location of the steep region is discarded, while the strongest local steepness in each frame is retained. This is not claimed to be a complete spatial representation of the wave field. It is a mechanism-guided deletion: a physical lens is chosen first, and the audit then tests whether the resulting reduced carrier remains informative.
+
+The use of $|\nabla Z|$ as the wave structural diagnostic is motivated by the geometric role of local steepness in steep-crest and breaking-prone wave morphology. This is only a mechanism-facing anchor. In the breaking-onset literature, breaking begins in a compact crest region, and a strong onset criterion is tied to local kinematic or energetic quantities near the crest, in particular the ratio between the surface energy-flux velocity, or fluid velocity at the surface, and the crest-point velocity \cite{Barthelemy2018}. Breaking onset itself is not determined here, and $g(t)$ is not a substitute for such kinematic or energetic breaking criteria. Rather, the maximum-gradient trace is used as a deliberately simple geometric proxy for frames in which the reconstructed surface contains a compact region of strong local steepness near a crest. The event-memory audit then thresholds this pre-defined steepness carrier within the training segment to produce crest events $e(t)$, and compares continuous histories, binary event histories, count-only controls, shuffled chronologies, and LIF memory states under the same fixed protocol. Operationally, the wave reader is given a fixed 10 s recent history, converted to frames according to each record's sampling rate, and asked to rank high-steepness activity in the next 1 s. As in the KS audit, this window is a common audit condition rather than a claimed intrinsic memory scale of the system.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{fig6_wave_LJ_raw_to_gt_provenance.png}
+\caption{\textbf{Structural-carrier provenance in the LJ wave record.}
+The figure illustrates how a rich reconstructed wave field is reduced to the compact event stream used in the audit. The reconstructed sea-surface elevation $Z(x,y,t)$ is converted to a mechanism-facing steepness field $|\nabla Z(x,y,t)|$; the framewise maximum of this field defines the scalar carrier trace $g(t)=\max_{x,y}|\nabla Z(x,y,t)|$. Thresholding $g(t)$ produces crest events $e(t)$, and the LIF state $V(t)$ compresses their recent history into a leaky memory coordinate. The role of the figure is not to validate a universal wave invariant, but to make visible the structural-carrier logic: physical morphology is reduced to a compact, pre-defined diagnostic before controlled event-memory deletion is tested.}
+\label{fig:waves-gt-provenance}
+\end{figure}
+
+This provenance is central to the interpretation of the wave audit. Additional LJ raw-field provenance details are given in Supplementary Section~S4. The wave carrier is not the sea surface itself and not the final event sequence; it is the compact steepness trace $g(t)$ through which morphology remains auditable after reduction. The diagnostic is specified before the reader comparison, and the audit then asks which information survives when this mechanism-facing trace is compressed. In this sense the wave case follows the same structural-carrier logic as RP and KS: identify the physical structure first, then delete amplitude, occupancy, chronology, or memory and measure the inferential loss.
+
+\pagebreak[4]
+Figure~\ref{fig:waves-survival} separates the selective-survival records, AA and LJ, from the BS nonstationarity case. AA and LJ differ not only in reader performance but also in the structure of the processed steepness trace. In LJ, rare high-$g$ excursions generate persistent event clusters, and the thresholded-event and LIF readers retain much prospective information. Count and shuffled controls also remain nontrivial, so LJ should not be read as a strong claim that chronology alone dominates occupancy. Rather, the steepness-event bottleneck retains a large fraction of the above-chance information, while timing disruption still imposes a measurable cost. In AA, by contrast, the continuous $g(t)$ history is strongly informative, but eventization and LIF compression retain less excess AUC than in LJ. This indicates that prospective information in AA is carried not only by threshold crossings, but also by graded amplitude or waveform variation in the steepness trace. The processed audit statistics support this interpretation without requiring a site-specific wave-state explanation: AA has a strongly informative continuous $g(t)$ history, but sparse threshold events and lower retained-excess AUC after eventization and LIF compression; LJ shows the complementary event-survival case. Thus the AA--LJ contrast is not interpreted as a new physical classification of the sites, but as evidence that the same deletion protocol can distinguish amplitude-sensitive records from event-survival records.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{fig6_waves_selective_survival.png}
+\caption{\textbf{Selective survival and compression cost in AA and LJ.}
+Bars compare continuous, event, count-only, shuffled, and LIF readers for the prospective crest-event audit. Numbers above compressed bars report retained excess AUC, $\RAUC=(\AUC-0.5)/(\AUC_{\mathrm{ref}}-0.5)$, relative to the continuous reference. The bar heights, retained-excess-AUC labels, event rates, and target fractions are all computed from the same fixed-protocol audit table; event rate denotes the test-set threshold-crossing rate of the steepness carrier. AA serves as an amplitude-sensitive compression-cost case: the continuous $g(t)$ history carries substantially more above-chance information than the thresholded event and LIF readers, indicating that graded steepness variation remains important in this record. LJ shows the complementary case: the thresholded event reader retains most of the continuous-reference information, while the LIF memory state retains a substantial fraction; the count-only and shuffled controls show that occupancy and slowly varying event-rate structure also carry nontrivial information. Together, the two records show that event memory is selectively useful rather than universally sufficient.}
+\label{fig:waves-survival}
+\end{figure}
+
+BS is treated as a physical nonstationarity stress test and a sanity check on the steepness carrier. After the reconstructed surface field has been collapsed to a single steepness score, the reduced carrier changes in the same interval as an independently recorded wind-forcing transition. This is not presented as an independent discovery of wind--wave coupling; a steepness diagnostic is expected to respond to changing wind and sea-state forcing. Rather, the BS record checks that severe reduction has not broken the physical grounding of the diagnostic: a reduced scalar carrier that lost this regime coupling would be a poor mechanism-facing proxy.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\linewidth]{fig7_bs_nonstationarity_context.png}
+\caption{\textbf{BS physical nonstationarity context.}
+The structural crest score and wind speed are shown as normalized moving averages against elapsed time from the beginning of the wave record. The marked transition indicates a regime change in the same interval. The figure is used as a sanity check on the physical grounding of the steepness carrier: after severe reduction to a scalar diagnostic, the trace remains responsive to changing wind-regime context, as a useful steepness proxy should. BS is therefore used as a nonstationarity stress test for the crest-diagnostic event stream, not as a parallel stationary benchmark beside AA and LJ.}
+\label{fig:bs-context}
+\end{figure}
+
+\section{Discussion}
+The central empirical lesson is that severe deletion is diagnostic, not merely destructive. Different deletions reveal whether prospective information resides primarily in amplitude, occupancy, chronology, or memory. This is visible in the contrast between LJ and AA: in LJ, threshold-event compression retained much of the continuous-reference information, whereas in AA the continuous steepness history carried information that binary eventization and LIF compression lost. Crucially, this contrast emerges from the same ablation protocol applied to two records of the same physical type, under the matched controls defined in Section~\ref{sec:framework}. The diagnostic value of the protocol lies precisely in exposing this difference rather than averaging it away. The audit therefore does not only ask whether a reduced representation works; it asks what kind of information is lost when a mechanism-selected pattern is compressed. In the wave case, the results do not prove the extremal steepness carrier to be unique or universal; they show that this chosen physical lens is informative enough to survive the audit.
+
+The three cases give different kinds of evidence and should not be read as interchangeable examples. RP supplies a morphology-grounded carrier-identification audit: the retained object must match the visible instability morphology before any reader is trained. KS supplies a clean dynamical-control audit: the full state is known, and a fixed reduced history is tested for transient-state anticipation rather than trajectory reconstruction. Waves supply the field-data provenance and nonstationarity stress test: a pre-defined steepness carrier can be reduced to events and leaky memory, while physical regime shifts are used as context and sanity checks.
+
+This framing is close to, but distinct from, several existing literatures. It is not an alternative to the information bottleneck; it is a physical front-end to the question of relevance. An information-theoretic bottleneck defines relevance through a target variable and an optimized tradeoff, whereas a mechanism-aligned carrier is a physical hypothesis about what cannot be removed without degrading the intended dynamical inference. The same separation distinguishes the audit from ordinary feature engineering: feature engineering asks which features work, whereas the present audit asks what type of information dies when a mechanism-selected pattern is compressed. LIF/SNN-style readers are therefore not the novelty by themselves; they are natural event-memory tools once the carrier-derived event stream has been defined.
+
+The thresholded KS events should also not be read as a claim of a generating partition of the KS attractor. They are mechanism-facing event probes applied to selected spatial diagnostics. The count-only and shuffled controls therefore test whether occupancy and chronology remain inferentially relevant after amplitude deletion; they do not establish a symbolic dynamics that is topologically conjugate to the original flow.
+
+The present audit is intentionally narrow: three cases, three mechanisms, and three mechanism-proposed carriers. It does not solve the harder problem of discovering the right carrier when the mechanism is only partially known. That problem is central to the emerging use of large computational systems in science. As computational power and machine-learning flexibility increase, the limiting question is often not whether a high-dimensional record can be fitted, but whether physically meaningful information has been selected rather than merely compressed. The role suggested here is therefore complementary: human physical judgment proposes candidate carriers, while controlled deletion tests whether those candidates retain prospective information after most of the original field has been removed.
+
+
+\section{Limitations and next steps}
+The RP audit supports a morphology-level carrier interpretation, not droplet identity, phase-to-phase ownership, or temporal tracking of individual fluid bodies. The human QA was representative rather than a blinded manual ground-truth annotation, and the sensitivity audit was local to parameter perturbations around the adopted pipeline. A larger manual annotation set could further quantify uncertainty in bead and neck counts. The KS chaotic-regime check reports only a finite-time largest-Lyapunov-exponent estimate; a full Lyapunov spectrum, Kaplan--Yorke dimension, or generating-partition construction is outside the scope of this audit. The KS audit also uses spatially aggregated diagnostics such as maximum gradient, curvature, and high-wavenumber content. This is appropriate for the present reduced audit, but systems in which predictive information is carried by localized spatial modes may require spatially resolved carriers rather than global functionals. The wave score is a steepness-based diagnostic proxy, $g(t)=\max_{x,y}|\nabla Z(x,y,t)|$, rather than an independently validated universal wave carrier, and no Lyapunov exponent or dynamical invariant is inferred from the experimental wave records. The KS and wave readers are intentionally simple; architecture optimization and state-of-the-art predictive performance are not the goals. The BS wave result is physically contextualized by wind-regime transitions, but should be strengthened by additional regime-context checks if richer meteorological or experimental metadata become available. These limitations do not change the role of the framework. The aim is to audit what information survives compression, while separating carrier definition, controlled deletion, and experimental nonstationarity as distinct evidentiary tasks.
+
+
+\section*{Data and code availability}
+The accompanying source archive reproduces the reported figures and headline metrics from bundled processed carrier-diagnostic tables and figure-generation scripts. The RP files include carrier-metric tables, QA annotations, sensitivity-audit tables, and public-data retrieval utilities for the Mendeley Data Rayleigh--Plateau/continuous-inkjet image archive \cite{Maitrejean2023}. The KS files include diagnostics, model predictions, audit-result tables, across-seed summaries, and the finite-time Lyapunov-check script. The wave records are derived from the open stereo sea-surface data set of Guimar\~aes et al. and the associated IFREMER/Sextant data repository \cite{Guimaraes2020,GuimaraesData2020}. Large external raw data are not redistributed. Instead, the archive includes download and raw-to-derived recomputation utilities: the LJ path retrieves the public IFREMER NetCDF file and recomputes $g(t)=\max_{x,y}|\nabla Z(x,y,t)|$, while the RP path points to the public Mendeley source archive used for raw illustrative provenance.
+
+
+\begin{thebibliography}{99}
+
+\bibitem{Berger1971}
+T. Berger, \emph{Rate Distortion Theory: A Mathematical Basis for Data Compression}, Prentice-Hall, 1971.
+
+\bibitem{Tishby1999}
+N. Tishby, F. C. Pereira, and W. Bialek, The information bottleneck method, in \emph{Proceedings of the 37th Annual Allerton Conference on Communication, Control, and Computing}, 1999.
+
+\bibitem{Schmid2010}
+P. J. Schmid, Dynamic mode decomposition of numerical and experimental data, \emph{Journal of Fluid Mechanics} \textbf{656}, 5--28 (2010).
+
+\bibitem{Donoho2006}
+D. L. Donoho, Compressed sensing, \emph{IEEE Transactions on Information Theory} \textbf{52}, 1289--1306 (2006).
+
+\bibitem{Manohar2018}
+K. Manohar, B. W. Brunton, J. N. Kutz, and S. L. Brunton, Data-driven sparse sensor placement for reconstruction: Demonstrating the benefits of exploiting known patterns, \emph{IEEE Control Systems Magazine} \textbf{38}, 63--86 (2018).
+
+\bibitem{Brunton2016}
+S. L. Brunton, J. L. Proctor, and J. N. Kutz, Discovering governing equations from data by sparse identification of nonlinear dynamical systems, \emph{Proceedings of the National Academy of Sciences} \textbf{113}, 3932--3937 (2016).
+
+\bibitem{Lukosevicius2009}
+M. Luko\v{s}evi\v{c}ius and H. Jaeger, Reservoir computing approaches to recurrent neural network training, \emph{Computer Science Review} \textbf{3}, 127--149 (2009).
+
+\bibitem{Scheffer2009}
+M. Scheffer et al., Early-warning signals for critical transitions, \emph{Nature} \textbf{461}, 53--59 (2009).
+
+\bibitem{Kuramoto1976}
+Y. Kuramoto and T. Tsuzuki, Persistent propagation of concentration waves in dissipative media far from thermal equilibrium, \emph{Progress of Theoretical Physics} \textbf{55}, 356--369 (1976).
+
+\bibitem{Sivashinsky1977}
+G. I. Sivashinsky, Nonlinear analysis of hydrodynamic instability in laminar flames, \emph{Acta Astronautica} \textbf{4}, 1177--1206 (1977).
+
+\bibitem{Rayleigh1878}
+Lord Rayleigh, On the instability of jets, \emph{Proceedings of the London Mathematical Society} \textbf{s1-10}, 4--13 (1878).
+
+\bibitem{Plateau1873}
+J. Plateau, \emph{Statique exp\'erimentale et th\'eorique des liquides soumis aux seules forces mol\'eculaires}, Gauthier-Villars, 1873.
+
+\bibitem{Eggers1997}
+J. Eggers, Nonlinear dynamics and breakup of free-surface flows, \emph{Reviews of Modern Physics} \textbf{69}, 865--929 (1997).
+
+
+\bibitem{EggersVillermaux2008}
+J. Eggers and E. Villermaux, Physics of liquid jets, \emph{Reports on Progress in Physics} \textbf{71}, 036601 (2008).
+
+\bibitem{Basaran2002}
+O. A. Basaran, Small-scale free surface flows with breakup: Drop formation and emerging applications, \emph{AIChE Journal} \textbf{48}, 1842--1848 (2002).
+
+\bibitem{Mainen1995}
+Z. F. Mainen and T. J. Sejnowski, Reliability of spike timing in neocortical neurons, \emph{Science} \textbf{268}, 1503--1506 (1995).
+
+\bibitem{Brette2015}
+R. Brette, Philosophy of the spike: Rate-based vs. spike-based theories of the brain, \emph{Frontiers in Systems Neuroscience} \textbf{9}, 151 (2015).
+
+\bibitem{Burkitt2006}
+A. N. Burkitt, A review of the integrate-and-fire neuron model: I. Homogeneous synaptic input, \emph{Biological Cybernetics} \textbf{95}, 1--19 (2006), doi:10.1007/s00422-006-0068-6.
+
+\bibitem{Maitrejean2023}
+G. Maitrejean, Comprehensive experimental dataset on large-amplitude Rayleigh--Plateau instability in continuous inkjet printing regime, Mendeley Data, version 1 (2023), doi:10.17632/9r8w23sy2v.1.
+
+\bibitem{Guimaraes2020}
+P. V. Guimar\~aes, F. Ardhuin, F. Bergamasco, F. Leckler, J.-F. Filipot, J.-S. Shim, V. Dulov, and A. Benetazzo, A data set of sea surface stereo images to resolve space-time wave fields, \emph{Scientific Data} \textbf{7}, 145 (2020), doi:10.1038/s41597-020-0492-9.
+
+\bibitem{GuimaraesData2020}
+P. V. Guimar\~aes et al., A data set of sea surface stereo images to resolve space-time wave fields, IFREMER/Sextant data repository (2020), doi:10.12770/af599f42-2770-4d6d-8209-13f40e2c292f.
+
+\bibitem{Barthelemy2018}
+X. Barthelemy, M. L. Banner, W. L. Peirson, F. Fedele, M. Allis, and F. Dias, On a unified breaking onset threshold for gravity waves in deep and intermediate depth water, \emph{Journal of Fluid Mechanics} \textbf{841}, 463--488 (2018), doi:10.1017/jfm.2018.93.
+
+\end{thebibliography}
+
+
+\end{document}

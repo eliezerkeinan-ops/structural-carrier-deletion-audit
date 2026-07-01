@@ -1,0 +1,148 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\graphicspath{{figures/}}
+\title{Supplementary Material: Mechanism-Aligned Structural Carrier Compression in Instability Dynamics}
+\author{Eliezer Keinan\\Department of Physics, Nuclear Research Center Negev (NRCN), Beer Sheva, Israel\\\texttt{eliezer.keinan@gmail.com}}
+\date{Draft v0.3y, \today}
+\newcommand{\Deltamorph}{\Delta N_{\mathrm{morph}}}
+
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\begin{document}
+\maketitle
+
+\section*{S1. Rayleigh--Plateau carrier-audit QA}
+The RP visual QA was used to check morphology-level bead--neck extraction, not droplet identity. A 94-overlay stratified-plus-challenge set was inspected manually: 60 stratified frames across all fluid--voltage conditions and 34 challenge frames selected from high- and low-morphology-excess cases. No clear visual failures were observed. The red contour followed the visible liquid, blue bead markers corresponded to local axial expansions, and green neck markers corresponded to intervening constrictions. Neck placement was occasionally ambiguous in weak or transitional constrictions, as expected for morphology-level RP structure.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{supp_rp_qa_overlay_grid_v02.png}
+\caption{Representative RP bead--neck overlays used for human QA. Red contours show the segmented liquid; blue open markers denote local bead-like expansions; green crosses denote neck constrictions.}
+\end{figure}
+
+\section*{S2. RP parameter sensitivity}
+The full 681-frame data set gives the headline morphology-excess values reported in the main text. Table~S1 reports the corresponding baseline and local perturbation variants on the 60-frame stratified subset used for the sensitivity audit, five frames per fluid--voltage condition. The main audit quantity was
+\[
+\Deltamorph=N_{\rm bead}-N_{cc,{\rm clean}},
+\]
+with enrichment defined as $N_{\rm bead}>N_{cc,{\rm clean}}$ and $N_{\rm neck}\ge1$.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Variant & $P$(enrichment) & mean $\Deltamorph$ & median $\Deltamorph$ & median ratio \\
+\midrule
+baseline & 0.983 & 2.33 & 2.0 & 1.50 \\
+seg\_kmad\_low & 0.550 & 0.67 & 1.0 & 1.20 \\
+seg\_kmad\_high & 0.967 & 2.20 & 2.0 & 1.40 \\
+min\_thresh\_low & 0.983 & 2.33 & 2.0 & 1.50 \\
+min\_thresh\_high & 0.983 & 2.33 & 2.0 & 1.50 \\
+seg\_area\_low & 0.983 & 2.33 & 2.0 & 1.50 \\
+seg\_area\_high & 0.983 & 2.33 & 2.0 & 1.50 \\
+cc\_area\_low & 0.983 & 2.32 & 2.0 & 1.46 \\
+cc\_area\_high & 1.000 & 2.48 & 2.0 & 1.50 \\
+bead\_prom\_low & 0.983 & 2.43 & 2.0 & 1.50 \\
+bead\_prom\_high & 0.983 & 2.15 & 2.0 & 1.41 \\
+neck\_strict & 0.983 & 2.33 & 2.0 & 1.50 \\
+neck\_relaxed & 0.983 & 2.33 & 2.0 & 1.50 \\
+smooth\_low & 0.983 & 2.37 & 2.0 & 1.50 \\
+smooth\_high & 0.983 & 2.32 & 2.0 & 1.50 \\
+\bottomrule
+\end{tabular}
+\caption{RP parameter-sensitivity summary on the 60-frame stratified subset. The permissive segmentation case, seg\_kmad\_low, is shown explicitly as a boundary case rather than as a QA-passing conservative segmentation.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{supp_rp_sensitivity_enrichment_probability.png}
+\caption{RP enrichment probability under parameter perturbations. The dashed line marks the baseline subset result.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{supp_rp_sensitivity_median_delta.png}
+\caption{Median morphology excess under parameter perturbations.}
+\end{figure}
+
+\section*{S3. KS chaotic-regime and time-scale check}
+The KS case was supplemented with a finite-time perturbation-growth check. Two nearby trajectories were advanced with the same ETDRK4 solver, the perturbation was periodically renormalized, and the mean logarithmic growth rate was used as an estimate of the largest finite-time Lyapunov exponent. The calculation is used only to anchor the controlled KS audit in a chaotic regime; it is not a full Lyapunov-spectrum or Kaplan--Yorke analysis. The reported standard deviation reflects variation across the five initial perturbations, not a formal uncertainty on a full Lyapunov-spectrum calculation.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrl}
+\toprule
+Quantity & Value & Interpretation \\
+\midrule
+$\lambda_{\max}$ & 0.079 & mean finite-time largest-exponent estimate \\
+standard deviation & 0.020 & across five initial perturbations \\
+$\tau_L=1/\lambda_{\max}$ & 12.59 & Lyapunov time \\
+sample interval $\Delta t_s$ & 0.191 & $80/(420-1)$ \\
+prediction horizon $H$ & 3.05 & $0.24\tau_L$ \\
+history window $W$ & 2.67 & $0.21\tau_L$ \\
+LIF memory time $\tau_m$ & 1.27 & $0.10\tau_L$ \\
+\bottomrule
+\end{tabular}
+\caption{KS time-scale normalization. The event-ranking task is deliberately sub-Lyapunov; the audit tests information survival under compression, not pointwise prediction beyond the Lyapunov horizon.}
+\end{table}
+
+The event thresholds used in the KS audit are not claimed to form a generating partition of the attractor. They are mechanism-facing event probes of spatially aggregated diagnostics such as gradient, curvature, and high-wavenumber activity. The shuffled and count-only controls test chronology and occupancy after amplitude deletion; they do not constitute a full symbolic-dynamics reconstruction.
+
+\section*{S4. LJ wave steepness-score provenance}
+For the LJ record, the main-text wave provenance figure was generated from the reconstructed sea-surface elevation field $Z(x,y,t)$ distributed as a large NetCDF file in the source data set. The scalar trace used in the wave audit is
+\[
+ g(t)=\max_{x,y}|\nabla Z(x,y,t)|,
+\]
+computed as a framewise finite-difference maximum on the reconstructed grid. This section documents the provenance calculation; it is not a separate claim that $g(t)$ is a universal wave invariant or a substitute for kinematic or energetic breaking-onset criteria.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lr}
+\toprule
+Quantity & Value \\
+\midrule
+record & LJ\_2018 \\
+sampling rate & 10 Hz \\
+processed frames & 17999 \\
+$\bar g_{\rm train}$ & 2.1106 \\
+$s_{\rm train}$ & 1.5207 \\
+threshold $\bar g_{\rm train}+3s_{\rm train}$ & 6.6727 \\
+all-record event fraction & 0.0393 \\
+maximum $g(t)$ & 34.7281 \\
+\bottomrule
+\end{tabular}
+\caption{Summary of the LJ raw/reconstructed-field provenance calculation used for the main-text structural-carrier provenance figure. The train segment here is the same 0--60\% segment used in the per-record wave audit.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Selection & frame & time (s) & $g(t)$ & train z-score \\
+\midrule
+low & 9837 & 983.7 & 0.9504 & -0.763 \\
+typical & 14406 & 1440.6 & 2.0182 & -0.061 \\
+high & 1556 & 155.6 & 34.7281 & 21.449 \\
+\bottomrule
+\end{tabular}
+\caption{Frames selected for the main-text LJ provenance figure. Low, typical, and high selections are based on the processed steepness trace, with the high frame corresponding to the largest value in the full LJ record.}
+\end{table}
+
+The source archive includes a Colab notebook that retrieves the large LJ NetCDF file from the IFREMER/Sextant repository (DOI: 10.12770/af599f42-2770-4d6d-8209-13f40e2c292f), computes $g(t)$, constructs threshold events and LIF memory using $f_s=10$ Hz, and writes the figure and summary tables. The full NetCDF file is not bundled with the manuscript source archive because of its size.
+
+\section*{S5. Code and data files}
+The source archive includes the processed RP carrier tables, the 60-frame sensitivity tables, the human-QA annotation templates, and scripts used to generate the RP sensitivity outputs. It also includes the KS Lyapunov-check script and the corresponding summary CSV files. For waves, the archive includes processed per-record audit tables, the LJ raw-to-$g(t)$ provenance notebook, and the small selected-frame arrays needed to reproduce the main-text LJ provenance figure after the large NetCDF has been processed. Large raw image files and full wave-field NetCDF files are not bundled in the source archive; the wave data source is documented by Guimar\~aes et al. and the IFREMER/Sextant repository DOI: 10.12770/af599f42-2770-4d6d-8209-13f40e2c292f.
+
+\end{document}

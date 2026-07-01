@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite this reproducibility package if you use the code or reproduce the analyses."
+title: "Structural-carrier deletion audit: reproducibility package"
+authors:
+  - family-names: "Keinan"
+    given-names: "Eliezer"
+version: "0.3y"
+date-released: "2026-06-30"
+repository-code: "TO_BE_FILLED_AFTER_GITHUB_UPLOAD"
+doi: "TO_BE_FILLED_AFTER_ZENODO_RELEASE"
+license: "MIT"

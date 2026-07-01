@@ -1,0 +1,11 @@
+numpy
+pandas
+matplotlib
+scipy
+scikit-learn
+scikit-image
+opencv-python
+pillow
+jupyter
+netCDF4
+xarray
