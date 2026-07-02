@@ -1,7 +1,15 @@
-# Remaining steps before public release
+# Release status
 
-1. Upload repository contents to GitHub.
-2. Create a GitHub release.
-3. Archive the release on Zenodo.
-4. Update `CITATION.cff` and the manuscript Data/code availability statement with the Zenodo DOI.
-5. Submit the manuscript with the final DOI and repository URL.
+No release-blocking steps remain for the v0.3z reproducibility package.
+
+Completed items:
+
+1. Repository contents uploaded to GitHub.
+2. GitHub release created.
+3. Release archived on Zenodo.
+4. `CITATION.cff` and manuscript Data/code availability updated with Zenodo DOI `10.5281/zenodo.21124291`.
+5. Manuscript, Supplement, and repository package synchronized to v0.3z.
+
+GitHub repository: `https://github.com/eliezerkeinan-ops/structural-carrier-deletion-audit`
+
+Zenodo DOI: `10.5281/zenodo.21124291`

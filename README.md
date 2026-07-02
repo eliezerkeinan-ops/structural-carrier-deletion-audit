@@ -1,6 +1,8 @@
 # Structural-carrier deletion audit
 
-Reproducibility archive for the manuscript draft **Mechanism-Aligned Structural Carrier Compression in Instability Dynamics** (v0.3y).
+Reproducibility archive for the manuscript draft **Mechanism-Aligned Structural Carrier Compression in Instability Dynamics** (v0.3z).
+
+Archived on Zenodo: DOI `10.5281/zenodo.21124291`.
 
 This repository is a reviewer-facing computational capsule, not a full laboratory workspace. It contains the manuscript PDFs and LaTeX source, final figure assets, processed carrier/audit tables, and scripts needed to regenerate the processed-data figures and headline metrics. Large external raw datasets are not redistributed.
 
@@ -91,4 +93,9 @@ Rayleigh-Plateau/continuous-inkjet raw images derive from the public Mendeley Da
 
 ## Citation and DOI
 
-Before public release, create a GitHub release and archive it on Zenodo. Then update `CITATION.cff` and the manuscript Data/code availability statement with the Zenodo DOI.
+Repository and archive:
+
+- GitHub: `https://github.com/eliezerkeinan-ops/structural-carrier-deletion-audit`
+- Zenodo DOI: `10.5281/zenodo.21124291`
+
+For citation metadata, see `CITATION.cff`.

@@ -1,11 +1,11 @@
 cff-version: 1.2.0
 message: "Please cite this reproducibility package if you use the code or reproduce the analyses."
-title: "Structural-carrier deletion audit: reproducibility package"
+title: "Mechanism-Aligned Structural Carrier Compression in Instability Dynamics: Reproducibility Package"
 authors:
   - family-names: "Keinan"
     given-names: "Eliezer"
-version: "0.3y"
-date-released: "2026-06-30"
-repository-code: "TO_BE_FILLED_AFTER_GITHUB_UPLOAD"
-doi: "TO_BE_FILLED_AFTER_ZENODO_RELEASE"
+version: "0.3z"
+date-released: "2026-07-02"
+repository-code: "https://github.com/eliezerkeinan-ops/structural-carrier-deletion-audit"
+doi: "10.5281/zenodo.21124291"
 license: "MIT"
